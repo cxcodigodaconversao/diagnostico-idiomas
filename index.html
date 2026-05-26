@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Estratégico · Idiomas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800&display=swap');
+
+:root {
+  --bg:    #080d1a; --bg2: #0e1728; --bg3: #162035; --bg4: #1d2d48;
+  --bdr:   #1e3050; --bdr2: #2a4068;
+  --gold:  #c9a84c; --gold2: #e2c06a; --gold3: #f5e0a0;
+  --or:    #f59e0b; --or2: #fbbf24;
+  --red:   #ef4444; --red2: #fca5a5;
+  --yel:   #eab308; --grn:  #22c55e; --grn2: #86efac;
+  --wh:    #edf2ff; --wh2:  #c8d8f0;
+  --mu:    #3d5270; --mu2:  #6a85a8; --mu3: #9ab0cc;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--wh);overflow-x:hidden;}
+
+.pbar{position:fixed;top:0;left:0;right:0;height:3px;background:var(--bg3);z-index:500;}
+.pbar-f{height:100%;background:linear-gradient(90deg,var(--gold),var(--or));transition:width .5s ease;}
+.dots{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:400;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--bg4);border:1px solid var(--bdr2);transition:all .3s;}
+.dot.done{background:var(--gold);border-color:var(--gold);}
+.dot.now{background:var(--or);border-color:var(--or);transform:scale(1.5);}
+
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── COVER ── */
+#sc-cover{
+  background:radial-gradient(ellipse 90% 60% at 70% 20%,#162d52 0%,transparent 65%),var(--bg);
+  align-items:center;justify-content:center;text-align:center;padding:3rem 2rem;
+}
+.cover-chip{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,168,76,.35);padding:6px 18px;border-radius:2px;margin-bottom:2rem;}
+.cover-chip::before,.cover-chip::after{content:'';width:14px;height:1px;background:var(--gold);}
+.cover-h1{font-size:clamp(2rem,5vw,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-1.5px;color:var(--wh);max-width:720px;margin:0 auto .8rem;}
+.cover-h1 em{font-style:italic;color:var(--gold);}
+.cover-p{font-size:clamp(.9rem,1.5vw,1rem);color:var(--mu3);line-height:1.75;max-width:500px;margin:0 auto 2.5rem;}
+.cover-meta{display:flex;gap:2.5rem;justify-content:center;margin-bottom:2.5rem;flex-wrap:wrap;}
+.cm{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.cm-n{font-size:2rem;font-weight:800;color:var(--gold);}
+.cm-l{font-size:11px;color:var(--mu2);letter-spacing:1px;}
+.cm-sep{width:1px;height:44px;background:var(--bdr);}
+.btn-cover{background:var(--gold);color:#06091a;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase;padding:18px 60px;border:none;border-radius:2px;cursor:pointer;transition:all .2s;}
+.btn-cover:hover{background:var(--gold2);transform:translateY(-2px);}
+.cover-fine{margin-top:1rem;font-size:11px;color:var(--mu);}
+
+/* ── PERSONA SELECTOR ── */
+#sc-persona{padding:3rem clamp(1.5rem,4vw,3rem) 6rem;align-items:center;}
+.ps-wrap{max-width:900px;width:100%;margin:0 auto;}
+.ps-eyebrow{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mu2);margin-bottom:1.2rem;}
+.ps-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold);}
+.ps-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:.5rem;}
+.ps-title em{font-style:italic;color:var(--gold);}
+.ps-desc{font-size:.9rem;color:var(--mu3);line-height:1.6;margin-bottom:2.5rem;max-width:560px;}
+.persona-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:700px){.persona-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:480px){.persona-grid{grid-template-columns:1fr;}}
+.pcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:1.5rem;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:.5rem;position:relative;overflow:hidden;}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--bdr);transition:background .2s;}
+.pcard:hover{border-color:var(--bdr2);transform:translateY(-2px);}
+.pcard:hover::before{background:var(--gold);}
+.pcard.selected{border-color:var(--gold);background:rgba(201,168,76,.06);}
+.pcard.selected::before{background:var(--gold);}
+.pc-icon{font-size:2rem;line-height:1;margin-bottom:.3rem;}
+.pc-title{font-size:.95rem;font-weight:700;color:var(--wh);}
+.pc-desc{font-size:.75rem;color:var(--mu3);line-height:1.5;}
+.ps-btn{background:var(--gold);color:#06091a;font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:14px 40px;border:none;border-radius:3px;cursor:pointer;transition:all .2s;margin-top:2rem;display:inline-block;opacity:.4;pointer-events:none;}
+.ps-btn.active{opacity:1;pointer-events:auto;}
+.ps-btn:hover{background:var(--gold2);}
+
+/* ── QUESTION SCREENS ── */
+.qwrap{max-width:860px;margin:0 auto;width:100%;padding:4rem clamp(1.2rem,4vw,3rem) 7rem;flex:1;}
+.sec-tag{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mu2);margin-bottom:1.2rem;}
+.sec-tag::before{content:'';width:24px;height:1px;background:var(--gold);}
+.sec-head{margin-bottom:2.5rem;}
+.sec-title{font-size:clamp(1.7rem,3vw,2.5rem);font-weight:800;line-height:1.18;letter-spacing:-1px;color:var(--wh);margin-bottom:.5rem;}
+.sec-title em{font-style:italic;color:var(--gold);}
+.sec-desc{font-size:.9rem;color:var(--mu3);line-height:1.7;max-width:580px;}
+
+.qcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:1.8rem 2rem;margin-bottom:1.2rem;transition:border-color .25s;}
+.qcard.answered{border-color:var(--bdr2);}
+.q-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mu2);margin-bottom:.7rem;}
+.q-text{font-size:clamp(1rem,1.8vw,1.1rem);font-weight:600;color:var(--wh);line-height:1.5;margin-bottom:.4rem;}
+.q-hint{font-size:.78rem;color:var(--mu2);line-height:1.6;margin-bottom:1.3rem;font-style:italic;}
+.srow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px;}
+.sbtn{width:44px;height:44px;border:1px solid var(--bdr);background:var(--bg3);color:var(--mu3);font-family:'Montserrat',sans-serif;font-size:13px;font-weight:600;border-radius:4px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.sbtn:hover{border-color:var(--gold);color:var(--gold);}
+.sbtn.sel{background:var(--or);border-color:var(--or);color:#06091a;font-weight:700;transform:scale(1.08);}
+.sends{display:flex;justify-content:space-between;margin-top:5px;}
+.send{font-size:10px;color:var(--mu);letter-spacing:.5px;}
+
+/* ── NAV ── */
+.nav-float{position:fixed;bottom:2rem;right:2rem;display:flex;gap:10px;z-index:400;}
+.nbtn{width:52px;height:52px;border-radius:50%;border:1px solid var(--bdr2);background:var(--bg2);color:var(--mu2);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'Montserrat',sans-serif;}
+.nbtn:hover{border-color:var(--gold);color:var(--gold);}
+.nbtn.fwd{background:var(--gold);border-color:var(--gold);color:#06091a;font-weight:700;}
+.nbtn.fwd:hover{background:var(--gold2);}
+
+/* ── RESULTS ── */
+.rwrap{max-width:1000px;margin:0 auto;width:100%;padding:3.5rem clamp(1.2rem,4vw,3rem) 5rem;}
+.r-eyebrow{width:36px;height:2px;background:var(--gold);margin-bottom:1.2rem;}
+.r-title{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.5px;color:var(--wh);margin-bottom:2rem;}
+
+.profile-banner{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:2rem;margin-bottom:1.5rem;display:grid;grid-template-columns:1fr auto;gap:1.5rem;align-items:center;}
+@media(max-width:560px){.profile-banner{grid-template-columns:1fr;}}
+.pb-persona{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem;}
+.pb-name{font-size:1.5rem;font-weight:800;letter-spacing:-.5px;color:var(--wh);margin-bottom:.4rem;}
+.pb-desc{font-size:.88rem;color:var(--mu3);line-height:1.65;max-width:500px;}
+.pb-badge{margin-top:.8rem;}
+.pb-badge span{display:inline-block;font-size:11px;font-weight:700;padding:4px 12px;border-radius:2px;letter-spacing:.5px;}
+.pb-ring{display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center;}
+.pb-pct{font-size:3.5rem;font-weight:800;line-height:1;color:var(--or);}
+.pb-pct-l{font-size:10px;color:var(--mu2);letter-spacing:1.5px;text-transform:uppercase;}
+
+.gauge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+@media(max-width:560px){.gauge-grid{grid-template-columns:1fr 1fr;}}
+.gauge-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:1.2rem;text-align:center;}
+.g-num{font-size:2.2rem;font-weight:800;line-height:1;margin-bottom:4px;}
+.g-lbl{font-size:11px;color:var(--mu3);letter-spacing:.5px;}
+.c-green{color:var(--grn);}.c-yellow{color:var(--yel);}.c-orange{color:var(--or);}.c-red{color:var(--red);}
+
+.results-grid2{display:grid;grid-template-columns:220px 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+@media(max-width:700px){.results-grid2{grid-template-columns:1fr;}}
+.radar-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;}
+.radar-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mu2);margin-bottom:1rem;}
+.dim-row{display:flex;align-items:center;gap:1rem;margin-bottom:10px;}
+.dim-lbl{font-size:13px;color:var(--mu3);min-width:170px;}
+.dim-track{flex:1;height:7px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.dim-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+.df-gold{background:var(--gold);}.df-or{background:var(--or);}.df-red{background:var(--red);}.df-green{background:var(--grn);}
+.dim-val{font-size:12px;font-weight:700;color:var(--mu3);min-width:50px;text-align:right;}
+
+.sdiv{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mu);margin-bottom:1rem;display:flex;align-items:center;gap:10px;}
+.sdiv::after{content:'';flex:1;height:1px;background:var(--bdr);}
+
+.ic{border-radius:6px;padding:1.2rem 1.5rem;margin-bottom:.8rem;border:1px solid transparent;}
+.ic.buy{background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.2);}
+.ic.warn{background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);}
+.ic.neutral{background:var(--bg2);border-color:var(--bdr);}
+.ic-tag{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:4px;}
+.ic.buy .ic-tag{color:var(--grn2);}.ic.warn .ic-tag{color:var(--red2);}.ic.neutral .ic-tag{color:var(--mu2);}
+.ic-text{font-size:.85rem;color:var(--mu3);line-height:1.65;}
+
+/* ── PITCH SCREENS ── */
+.pitch-wrap{max-width:920px;margin:0 auto;width:100%;padding:4rem clamp(1.2rem,5vw,3.5rem);flex:1;display:flex;flex-direction:column;justify-content:center;}
+.gold-bar{width:40px;height:2px;background:var(--gold);margin-bottom:1.5rem;}
+.pitch-h{font-size:clamp(1.8rem,4vw,2.9rem);font-weight:800;line-height:1.18;letter-spacing:-1px;color:var(--wh);margin-bottom:.7rem;}
+.pitch-h em{font-style:italic;color:var(--gold);}
+.pitch-h span{color:var(--gold);}
+.pitch-sub{font-size:.95rem;color:var(--mu3);line-height:1.75;max-width:600px;margin-bottom:2rem;}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;}
+@media(max-width:600px){.stat-row{grid-template-columns:1fr;}}
+.stat-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:1.5rem;text-align:center;}
+.stat-n{font-size:2.2rem;font-weight:800;color:var(--gold);display:block;margin-bottom:5px;}
+.stat-d{font-size:12px;color:var(--mu3);line-height:1.55;}
+.body-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:6px;padding:1.5rem 2rem;font-size:.95rem;line-height:1.85;color:var(--mu3);}
+.body-box strong{color:var(--wh);}
+
+.garg-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:1.6rem;margin-bottom:1rem;}
+.garg-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin-bottom:.4rem;}
+.gt-r{color:var(--red2);}.gt-y{color:var(--yel);}.gt-g{color:var(--gold);}
+.garg-name{font-size:1.2rem;font-weight:800;letter-spacing:-.3px;color:var(--wh);margin-bottom:.7rem;}
+.garg-bwrap{display:flex;align-items:center;gap:1rem;margin-bottom:.7rem;}
+.garg-track{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;}
+.garg-fill{height:100%;border-radius:3px;}
+.gf-r{background:var(--red);}.gf-y{background:var(--yel);}.gf-g{background:var(--gold);}
+.garg-score{font-size:12px;color:var(--mu2);min-width:70px;text-align:right;}
+.garg-insight{font-size:.83rem;color:var(--mu3);line-height:1.65;}
+.garg-insight::before{content:'→ ';color:var(--gold);}
+
+.sol-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem;}
+@media(max-width:640px){.sol-cards{grid-template-columns:1fr;}}
+.sol-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:1.5rem;}
+.sol-num{font-size:3rem;font-weight:800;color:var(--bg4);line-height:1;margin-bottom:.6rem;}
+.sol-name{font-weight:700;color:var(--gold);font-size:.88rem;margin-bottom:.6rem;}
+.sol-list{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.sol-list li{font-size:.78rem;color:var(--mu3);display:flex;gap:7px;}
+.sol-list li::before{content:',';color:var(--mu);flex-shrink:0;}
+
+/* ── OFERTA ── */
+#sc-oferta{background:radial-gradient(ellipse 70% 60% at 30% 70%,#162040 0%,transparent 60%),var(--bg);align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;}
+.oferta-eyebrow{display:inline-block;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,168,76,.3);padding:6px 16px;border-radius:2px;margin-bottom:1.5rem;}
+.oferta-h{font-size:clamp(1.8rem,4.5vw,3rem);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:.8rem;max-width:680px;margin-left:auto;margin-right:auto;}
+.oferta-h em{font-style:italic;color:var(--gold);}
+.oferta-p{font-size:.95rem;color:var(--mu3);line-height:1.75;max-width:500px;margin:0 auto 2.5rem;}
+.oferta-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:2rem 2.5rem;max-width:560px;margin:0 auto 2rem;text-align:left;}
+.ob-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+.ob-item{display:flex;gap:10px;font-size:.9rem;color:var(--mu3);margin-bottom:.7rem;align-items:flex-start;}
+.ob-arrow{color:var(--gold);font-weight:700;flex-shrink:0;margin-top:1px;}
+.ob-item strong{color:var(--wh);}
+.btn-oferta{background:var(--gold);color:#06091a;font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;letter-spacing:1px;text-transform:uppercase;padding:20px 60px;border:none;border-radius:3px;cursor:pointer;transition:all .2s;}
+.btn-oferta:hover{background:var(--gold2);transform:translateY(-2px);}
+.oferta-fine{margin-top:1rem;font-size:11px;color:var(--mu);}
+.link-back{margin-top:2rem;font-size:11px;color:var(--mu);background:none;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;text-decoration:underline;}
+
+.btn-gold{background:var(--gold);color:#06091a;font-family:'Montserrat',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;padding:14px 40px;border:none;border-radius:3px;cursor:pointer;transition:all .2s;margin-top:1.5rem;display:inline-block;}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-1px);}
+</style>
+</head>
+<body>
+
+<div class="pbar"><div class="pbar-f" id="pb" style="width:0%"></div></div>
+<div class="dots" id="dots"></div>
+
+<!-- COVER -->
+<div class="screen active" id="sc-cover">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 2rem;">
+    <div class="cover-chip">Diagnóstico Estratégico, Sessão ao Vivo</div>
+    <h1 class="cover-h1">Cada mês sem esse idioma está te custando mais do que você <em>imagina</em></h1>
+    <p class="cover-p">Perguntas personalizadas para o seu objetivo revelam, com clareza, quanto tempo e dinheiro a inação já custou, e o que você ainda está perdendo.</p>
+    <div class="cover-meta">
+      <div class="cm"><span class="cm-n">6</span><span class="cm-l">perfis</span></div>
+      <div class="cm-sep"></div>
+      <div class="cm"><span class="cm-n">14</span><span class="cm-l">perguntas</span></div>
+      <div class="cm-sep"></div>
+      <div class="cm"><span class="cm-n">100%</span><span class="cm-l">personalizado</span></div>
+    </div>
+    <button class="btn-cover" onclick="start()">Iniciar Diagnóstico →</button>
+    <p class="cover-fine">Quanto mais honesto(a) você for, mais preciso o resultado vai ser</p>
+  </div>
+</div>
+
+<!-- PERSONA SELECTOR -->
+<div class="screen" id="sc-persona">
+  <div class="ps-wrap" style="padding:4rem clamp(1.2rem,4vw,3rem) 7rem;">
+    <div class="ps-eyebrow">Passo 01 de 06</div>
+    <h2 class="ps-title">Qual é o seu<br><em>objetivo principal</em> com o idioma?</h2>
+    <p class="ps-desc">Selecione a opção que melhor descreve o que você quer conquistar. As perguntas e o diagnóstico serão completamente personalizados para o seu caso.</p>
+    <div class="persona-grid">
+      <div class="pcard" onclick="selectPersona('viagem',this)">
+        <div class="pc-icon">✈️</div>
+        <div class="pc-title">Viagem e Turismo</div>
+        <div class="pc-desc">Quero me comunicar durante viagens internacionais com autonomia e confiança</div>
+      </div>
+      <div class="pcard" onclick="selectPersona('carreira',this)">
+        <div class="pc-icon">📈</div>
+        <div class="pc-title">Carreira e Promoção</div>
+        <div class="pc-desc">Quero crescer profissionalmente, conseguir promoção ou salário maior</div>
+      </div>
+      <div class="pcard" onclick="selectPersona('exterior',this)">
+        <div class="pc-icon">🌍</div>
+        <div class="pc-title">Mudança para o Exterior</div>
+        <div class="pc-desc">Quero imigrar, morar ou trabalhar em outro país</div>
+      </div>
+      <div class="pcard" onclick="selectPersona('certificacao',this)">
+        <div class="pc-icon">🎓</div>
+        <div class="pc-title">Certificação e Concurso</div>
+        <div class="pc-desc">Preciso passar em exame, certificação ou concurso que exige o idioma</div>
+      </div>
+      <div class="pcard" onclick="selectPersona('negocios',this)">
+        <div class="pc-icon">🤝</div>
+        <div class="pc-title">Negócios Internacionais</div>
+        <div class="pc-desc">Tenho reuniões, apresentações e negociações em outro idioma</div>
+      </div>
+      <div class="pcard" onclick="selectPersona('estudos',this)">
+        <div class="pc-icon">🏛️</div>
+        <div class="pc-title">Estudos no Exterior</div>
+        <div class="pc-desc">Quero fazer intercâmbio, mestrado, doutorado ou curso fora do país</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;">
+      <button class="ps-btn" id="psBtn" onclick="goTo('sc-1')">Continuar com este perfil →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇÃO 01 -->
+<div class="screen" id="sc-1">
+  <div class="qwrap">
+    <div class="sec-tag">Seção 01 de 05</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Avaliação de<br>Nível e <em>Contexto Atual</em></h2>
+      <p class="sec-desc">Mapeamento objetivo da sua situação hoje. Esse é o ponto de partida do diagnóstico.</p>
+    </div>
+    <div class="qcard" id="c_q1">
+      <div class="q-label">Pergunta 01</div>
+      <div class="q-text">Como você avalia o seu nível atual no idioma que quer aprender?</div>
+      <div class="q-hint">0 = nunca estudei, não sei nada · 10 = quase fluente, só falta praticar mais</div>
+      <div class="srow" data-q="q1"></div>
+      <div class="sends"><span class="send">0 , Zero absoluto</span><span class="send">10 , Quase fluente</span></div>
+    </div>
+    <div class="qcard" id="c_q2">
+      <div class="q-label">Pergunta 02</div>
+      <div class="q-text">Você tem algum contato com esse idioma hoje, no trabalho, em séries, músicas ou viagens?</div>
+      <div class="q-hint">0 = zero contato · 10 = uso frequente e intencional</div>
+      <div class="srow" data-q="q2"></div>
+      <div class="sends"><span class="send">0 , Nenhum contato</span><span class="send">10 , Uso frequente</span></div>
+    </div>
+    <div class="qcard" id="c_q3">
+      <div class="q-label">Pergunta 03</div>
+      <div class="q-text">Você está estudando ou praticando esse idioma agora, com alguma consistência?</div>
+      <div class="q-hint">0 = não estou estudando, parei ou nunca comecei · 10 = estudo com consistência e método</div>
+      <div class="srow" data-q="q3"></div>
+      <div class="sends"><span class="send">0 , Não estudo</span><span class="send">10 , Estudo consistente</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇÃO 02 , PERSONALIZADA -->
+<div class="screen" id="sc-2">
+  <div class="qwrap">
+    <div class="sec-tag">Seção 02 de 05</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Definição de<br><em>Meta e Impacto</em></h2>
+      <p class="sec-desc">Identificamos aqui se o objetivo tem peso real, ou se ainda é uma intenção vaga sem consequência concreta.</p>
+    </div>
+    <div class="qcard" id="c_q4">
+      <div class="q-label">Pergunta 04</div>
+      <div class="q-text" id="q4t"></div>
+      <div class="q-hint" id="q4h"></div>
+      <div class="srow" data-q="q4"></div>
+      <div class="sends"><span class="send">0 , Objetivo vago, sem urgência</span><span class="send">10 , Meta muito específica e clara</span></div>
+    </div>
+    <div class="qcard" id="c_q5">
+      <div class="q-label">Pergunta 05</div>
+      <div class="q-text" id="q5t"></div>
+      <div class="q-hint" id="q5h"></div>
+      <div class="srow" data-q="q5"></div>
+      <div class="sends"><span class="send">0 , Não impacta</span><span class="send">10 , Impacto direto e fundamental</span></div>
+    </div>
+    <div class="qcard" id="c_q6">
+      <div class="q-label">Pergunta 06</div>
+      <div class="q-text" id="q6t"></div>
+      <div class="q-hint" id="q6h"></div>
+      <div class="srow" data-q="q6"></div>
+      <div class="sends"><span class="send">0 , Não consigo imaginar</span><span class="send">10 , Vejo claramente o impacto</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇÃO 03 , PERSONALIZADA -->
+<div class="screen" id="sc-3">
+  <div class="qwrap">
+    <div class="sec-tag">Seção 03 de 05</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Análise de<br><em>Custo e Impacto</em></h2>
+      <p class="sec-desc">Esta seção revela o custo real, financeiro e de tempo, de cada mês sem avanço. Seja preciso(a).</p>
+    </div>
+    <div class="qcard" id="c_q7">
+      <div class="q-label">Pergunta 07</div>
+      <div class="q-text" id="q7t"></div>
+      <div class="q-hint" id="q7h"></div>
+      <div class="srow" data-q="q7"></div>
+      <div class="sends"><span class="send">0 , Nunca perdi nada concreto</span><span class="send">10 , Já perdi valor real e mensurável</span></div>
+    </div>
+    <div class="qcard" id="c_q8">
+      <div class="q-label">Pergunta 08</div>
+      <div class="q-text" id="q8t"></div>
+      <div class="q-hint" id="q8h"></div>
+      <div class="srow" data-q="q8"></div>
+      <div class="sends"><span class="send">0 , Sem desvantagem percebida</span><span class="send">10 , Desvantagem clara e frequente</span></div>
+    </div>
+    <div class="qcard" id="c_q9">
+      <div class="q-label">Pergunta 09</div>
+      <div class="q-text" id="q9t"></div>
+      <div class="q-hint" id="q9h"></div>
+      <div class="srow" data-q="q9"></div>
+      <div class="sends"><span class="send">0 , Sem prazo definido</span><span class="send">10 , Prazo próximo com consequência real</span></div>
+    </div>
+    <div class="qcard" id="c_q10">
+      <div class="q-label">Pergunta 10</div>
+      <div class="q-text" id="q10t"></div>
+      <div class="q-hint" id="q10h"></div>
+      <div class="srow" data-q="q10"></div>
+      <div class="sends"><span class="send">0 , Só agora comecei a pensar</span><span class="send">10 , Mais de 1 ano pagando esse custo</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇÃO 04 -->
+<div class="screen" id="sc-4">
+  <div class="qwrap">
+    <div class="sec-tag">Seção 04 de 05</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Diagnóstico de<br><em>Barreiras e Histórico</em></h2>
+      <p class="sec-desc">Mapear o que não funcionou antes é o que permite construir a abordagem correta desta vez, sem repetir o mesmo ciclo.</p>
+    </div>
+    <div class="qcard" id="c_q11">
+      <div class="q-label">Pergunta 11</div>
+      <div class="q-text">Você já tentou aprender esse idioma antes e não avançou como esperava?</div>
+      <div class="q-hint">0 = nunca tentei de verdade · 10 = tentei várias vezes e não consegui manter a evolução</div>
+      <div class="srow" data-q="q11"></div>
+      <div class="sends"><span class="send">0 , Nunca tentei</span><span class="send">10 , Tentei várias vezes sem resultado</span></div>
+    </div>
+    <div class="qcard" id="c_q12">
+      <div class="q-label">Pergunta 12</div>
+      <div class="q-text">Como você avalia o método que usou antes, aplicativos, cursos em grupo, materiais genéricos?</div>
+      <div class="q-hint">0 = nunca usei nada estruturado · 10 = método claramente inadequado para o meu perfil e objetivo</div>
+      <div class="srow" data-q="q12"></div>
+      <div class="sends"><span class="send">0 , Nunca usei nada</span><span class="send">10 , Método claramente inadequado</span></div>
+    </div>
+    <div class="qcard" id="c_q13">
+      <div class="q-label">Pergunta 13</div>
+      <div class="q-text">Você acredita que, com o método certo e acompanhamento real, você conseguiria aprender e se comunicar nesse idioma?</div>
+      <div class="q-hint">0 = não acredito muito, talvez não seja para mim · 10 = acredito totalmente, só preciso da estrutura certa</div>
+      <div class="srow" data-q="q13"></div>
+      <div class="sends"><span class="send">0 , Não acredito muito</span><span class="send">10 , Acredito totalmente</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEÇÃO 05 -->
+<div class="screen" id="sc-5">
+  <div class="qwrap">
+    <div class="sec-tag">Seção 05 de 05</div>
+    <div class="sec-head">
+      <h2 class="sec-title">Índice de<br><em>Prioridade e Decisão</em></h2>
+      <p class="sec-desc">Você já mapeou o custo. Uma última pergunta, ela define o que acontece a partir de hoje.</p>
+    </div>
+    <div class="qcard" id="c_q14">
+      <div class="q-label">Pergunta 14 , A mais importante</div>
+      <div class="q-text" id="q14t"></div>
+      <div class="q-hint" id="q14h"></div>
+      <div class="srow" data-q="q14"></div>
+      <div class="sends"><span class="send">0 , Consigo conviver por mais tempo</span><span class="send">10 , Inaceitável continuar assim</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="sc-results">
+  <div class="rwrap">
+    <div class="r-eyebrow"></div>
+    <h2 class="r-title">O que o seu diagnóstico revelou</h2>
+    <div class="profile-banner">
+      <div>
+        <div class="pb-persona" id="r-persona-label"></div>
+        <div class="pb-name" id="r-name"></div>
+        <div style="font-size:.85rem;color:var(--mu3);line-height:1.65;max-width:500px;" id="r-desc"></div>
+        <div class="pb-badge" id="r-badge"></div>
+      </div>
+      <div class="pb-ring">
+        <div class="pb-pct" id="r-pct"></div>
+        <div class="pb-pct-l">prontidão</div>
+      </div>
+    </div>
+    <div class="results-grid2">
+      <div class="radar-box">
+        <div class="radar-lbl">Radar por Dimensão</div>
+        <canvas id="radar" width="200" height="200"></canvas>
+      </div>
+      <div>
+        <div class="sdiv" style="margin-bottom:1rem;">Análise por dimensão</div>
+        <div id="dimBars"></div>
+      </div>
+    </div>
+    <div class="sdiv">Indicadores-chave</div>
+    <div class="gauge-grid" id="gaugeGrid" style="margin-bottom:1.5rem;"></div>
+    <div class="sdiv">O que o diagnóstico revela</div>
+    <div id="insightCards" style="margin-bottom:1.5rem;"></div>
+    <div style="display:flex;justify-content:center;">
+      <button class="btn-gold" onclick="goTo('sc-custo')">Ver o custo de continuar assim →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTO -->
+<div class="screen" id="sc-custo">
+  <div class="pitch-wrap">
+    <div class="gold-bar"></div>
+    <h2 class="pitch-h" id="custo-title"></h2>
+    <p class="pitch-sub" id="custo-sub"></p>
+    <div class="stat-row" id="custo-stats"></div>
+    <div class="body-box" id="custo-body"></div>
+    <div style="display:flex;justify-content:center;">
+      <button class="btn-gold" onclick="goTo('sc-gargalos')">Ver os 3 maiores gargalos →</button>
+    </div>
+  </div>
+</div>
+
+<!-- GARGALOS -->
+<div class="screen" id="sc-gargalos">
+  <div class="pitch-wrap">
+    <div class="gold-bar"></div>
+    <h2 class="pitch-h">Seus 3 maiores<br><span>gargalos identificados</span></h2>
+    <p class="pitch-sub">Esses são os pontos que mais travam o seu avanço, identificados pelas suas próprias respostas.</p>
+    <div id="gargalosContent"></div>
+    <div style="display:flex;justify-content:center;">
+      <button class="btn-gold" onclick="goTo('sc-solucao')">Ver a estrutura que resolve isso →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOLUÇÃO -->
+<div class="screen" id="sc-solucao">
+  <div class="pitch-wrap">
+    <div class="gold-bar"></div>
+    <h2 class="pitch-h">A estrutura que<br><span>realmente funciona</span><br>para o seu perfil</h2>
+    <p class="pitch-sub">Não é mais um curso genérico. É uma abordagem construída para o seu objetivo, do nível onde você está até onde você precisa chegar.</p>
+    <div class="sol-cards">
+      <div class="sol-card"><div class="sol-num">01</div><div class="sol-name">Diagnóstico e Objetivo</div><ul class="sol-list"><li>Mapeamento do nível real</li><li>Definição da meta concreta</li><li>Prazo realista para fluência funcional</li><li>Identificação das barreiras específicas</li></ul></div>
+      <div class="sol-card"><div class="sol-num">02</div><div class="sol-name">Método e Constância</div><ul class="sol-list"><li>Abordagem adaptada ao seu ritmo</li><li>Sessões práticas com aplicação real</li><li>Progressão validada por resultado</li><li>Acompanhamento que mantém o ritmo</li></ul></div>
+      <div class="sol-card"><div class="sol-num">03</div><div class="sol-name">Fluência com Propósito</div><ul class="sol-list"><li>Comunicação para o seu contexto real</li><li>Vocabulário funcional para seu objetivo</li><li>Confiança para usar sem medo de errar</li><li>Resultado mensurável em 90 dias</li></ul></div>
+    </div>
+    <div style="display:flex;justify-content:center;">
+      <button class="btn-gold" onclick="goTo('sc-oferta')">Ver o próximo passo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- OFERTA -->
+<div class="screen" id="sc-oferta">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;">
+    <div class="oferta-eyebrow">Próximo Passo</div>
+    <h2 class="oferta-h">Você já sabe o custo. A única pergunta que resta é: <em>por quanto tempo mais?</em></h2>
+    <p class="oferta-p">Cada mês sem o idioma certo é mais um mês com a desvantagem intacta. O diagnóstico mostrou o que está em jogo, agora é a hora de decidir.</p>
+    <div class="oferta-box">
+      <div class="ob-title">O que você deixa de perder ao começar agora</div>
+      <div id="oferta-losses"></div>
+    </div>
+    <button class="btn-oferta" onclick="alert('Configure aqui sua ação de fechamento.')">Quero encerrar esse ciclo agora →</button>
+    <p class="oferta-fine">Cada semana de adiamento é mais uma semana no mesmo lugar , A decisão é aqui, nessa conversa</p>
+    <button class="link-back" onclick="restart()">← Refazer o diagnóstico</button>
+  </div>
+</div>
+
+<div style="position:fixed;bottom:2rem;right:2rem;display:none;gap:10px;z-index:400;" id="navBar">
+  <button class="nbtn" id="prevBtn" onclick="nav(-1)">←</button>
+  <button class="nbtn fwd" onclick="nav(1)">→</button>
+</div>
+
+<script>
+const SCREENS=['sc-cover','sc-persona','sc-1','sc-2','sc-3','sc-4','sc-5','sc-results','sc-custo','sc-gargalos','sc-solucao','sc-oferta'];
+let cur=0, persona=null;
+const ans={};
+
+/* PERSONA DATA */
+const P={
+  viagem:{
+    label:'Viagem e Turismo', icon:'✈️',
+    q4:{t:'Você tem uma viagem planejada ou o sonho de ir para um destino que fala esse idioma, com data definida ou próxima?',h:'Quanto mais próxima a viagem, maior o custo real de chegar sem conseguir se comunicar.'},
+    q5:{t:'O quanto não dominar o idioma vai comprometer sua autonomia, aproveitamento real e experiência na viagem?',h:'0 = consigo me virar com gestos e tradutor · 10 = vou depender de outros para tudo e perder experiências reais'},
+    q6:{t:'Você consegue imaginar a diferença entre chegar fluente e aproveitar cada detalhe, versus chegar sem conseguir se comunicar?',h:'0 = não imagino grande diferença · 10 = a diferença seria enorme na qualidade da experiência'},
+    q7:{t:'Você já ficou em situação constrangedora, perdeu dinheiro ou deixou de aproveitar algo em uma viagem por não conseguir se comunicar?',h:'Hotéis mal negociados, atrações perdidas, refeições erradas, preços que não conseguiu contestar. Quanto valeria ter evitado isso?'},
+    q8:{t:'Hoje, não dominar o idioma te coloca em dependência total durante viagens, comprometendo sua autonomia e fazendo você pagar mais por não conseguir negociar?',h:'0 = consigo me virar bem · 10 = dependência total, experiência muito comprometida'},
+    q9:{t:'Você tem uma viagem com data definida que cria urgência real para aprender antes de embarcar?',h:'Cada mês sem avançar é um mês a menos de preparo para chegar fluente e aproveitar cada detalhe.'},
+    q10:{t:'Há quanto tempo você quer viajar fluente para esse destino, mas ainda não avançou no idioma como precisaria?',h:'0 = só agora pensei nisso · 10 = mais de 1 ano adiando, cada viagem passando sem estar preparado(a)'},
+    q14:{t:'Sabendo disso, o quanto embarcar na próxima viagem sem conseguir se comunicar com fluência e autonomia é inaceitável para você?',h:'0 = consigo me virar assim · 10 = inaceitável, quero chegar preparado(a) desta vez'},
+    costTitle:'O preço real de cada viagem sem o idioma',
+    costSub:'Cada viagem sem fluência é uma experiência pela metade: autonomia zero, dependência total, dinheiro perdido por não saber negociar e conexões culturais que nunca acontecem. O custo não é só emocional, é financeiro e de experiência de vida.',
+    stats:[{n:'40%',d:'mais caro é viajar sem dominar o idioma, entre passeios que precisam de guia, hotéis mal negociados e experiências que ficam de fora'},{n:'R$3.200',d:'é o custo médio extra de uma viagem internacional quando você não consegue negociar, resolver problemas ou aproveitar sem dependência'},{n:'7 em 10',d:'viajantes relatam que não dominar o idioma foi o principal arrependimento em viagens internacionais'}],
+    costBody:'Cada viagem sem fluência é dinheiro jogado fora e experiências que ficam pela metade. Você paga mais, aproveita menos e volta com a sensação de que poderia ter sido muito diferente. <strong>O custo não é só de não aprender, é de cada viagem vivida pela metade.</strong>',
+    losses:['autonomia e independência total durante a viagem','conexão real com a cultura e os locais','capacidade de negociar e economizar em cada detalhe','experiências que só existem para quem fala o idioma'],
+    ins:{perda:'Você já perdeu experiências reais em viagens por causa do idioma. São memórias que poderiam ter sido diferentes e não foram, e dinheiro que saiu sem você conseguir o melhor.',prazo:'Você tem uma viagem chegando. Cada semana sem avançar é uma semana a menos de preparo para chegar fluente, autônomo(a) e aproveitando cada detalhe.',obj:'Viajar com fluência não é luxo, é acesso. Acesso às melhores experiências, às conversas reais com locais e às negociações que fazem diferença no bolso e na memória.'}
+  },
+  carreira:{
+    label:'Carreira e Promoção', icon:'📈',
+    q4:{t:'Você tem uma promoção, vaga ou posição em mente que exige ou favorece diretamente o domínio desse idioma?',h:'Quanto mais específico o cargo ou meta, mais concreto é o custo de não ter o idioma no momento da seleção.'},
+    q5:{t:'O quanto não dominar esse idioma está te colocando atrás de colegas e candidatos que sabem, nas oportunidades que importam para você?',h:'0 = o idioma não faz diferença na minha área · 10 = claramente em desvantagem nas oportunidades que quero'},
+    q6:{t:'Você consegue imaginar o impacto direto na sua remuneração, posição e acesso a projetos quando você dominar esse idioma?',h:'0 = não vejo diferença clara · 10 = impacto direto e imediato na minha carreira e salário'},
+    q7:{t:'Você já perdeu uma vaga, promoção, projeto ou aumento por não dominar o idioma, ou viu a oportunidade ir para quem sabia?',h:'Coloque um número nisso. Quanto representaria essa oportunidade por mês? Esse é o custo real da inação.'},
+    q8:{t:'Hoje, não dominar esse idioma te coloca em desvantagem direta em relação a colegas na disputa por projetos, promoções e oportunidades de carreira?',h:'0 = sem desvantagem na minha carreira atual · 10 = claramente em posição inferior por causa do idioma'},
+    q9:{t:'Você tem um processo seletivo, avaliação de desempenho ou janela de oportunidade se aproximando onde o idioma vai fazer diferença direta?',h:'Processos seletivos não esperam. Quem chega preparado leva a vaga. Quem não chega, assiste de fora.'},
+    q10:{t:'Há quanto tempo você sabe que o idioma é uma barreira na sua carreira, mas ainda não avançou o suficiente para deixar de ser um problema?',h:'0 = só agora percebi isso · 10 = mais de 1 ano sabendo que isso me trava profissionalmente'},
+    q14:{t:'Sabendo da diferença salarial e das oportunidades que estão indo para outros, o quanto continuar com essa lacuna na carreira é inaceitável para você agora?',h:'0 = consigo conviver por mais tempo · 10 = inaceitável, essa barreira precisa ser resolvida agora'},
+    costTitle:'O preço real de cada mês com essa lacuna na carreira',
+    costSub:'Não saber o idioma não é uma limitação discreta. Ela aparece quando a promoção vai para outro, quando o projeto internacional vai para o colega, quando a vaga fecha antes de você ter o nível exigido. O custo está acontecendo agora, mês a mês.',
+    stats:[{n:'+37%',d:'é a diferença salarial média entre profissionais bilíngues e não bilíngues no mercado brasileiro, todo mês, sem parar'},{n:'2,4×',d:'mais chances de conseguir promoção tem o profissional com fluência em inglês, segundo dados do mercado corporativo brasileiro'},{n:'R$1.800',d:'é a diferença salarial mensal média entre posições equivalentes com e sem fluência no mercado de trabalho'}],
+    costBody:'A conta é simples: se a diferença salarial mensal entre bilíngue e não bilíngue é de R$1.800, cada mês sem resolver isso é <strong>R$1.800 que ficam no bolso de outro</strong>. Em um ano são mais de R$21.000. Não é sobre aprender, é sobre quanto você vai continuar deixando de ganhar.',
+    losses:['promoções e vagas que vão para quem tem o idioma','projetos internacionais e exposição global','diferença salarial que cresce mês a mês','credibilidade e autoridade em reuniões e apresentações'],
+    ins:{perda:'Você já perdeu dinheiro ou posição por causa do idioma. Cada mês sem resolver isso é mais uma oportunidade que pode ir para outro, mais um mês de salário abaixo do que você poderia estar ganhando.',prazo:'Você tem uma janela de oportunidade se fechando. Processos seletivos e promoções não esperam. Quem está avançando agora vai estar à sua frente quando essa janela abrir.',obj:'Seu objetivo tem valor financeiro direto e calculável. A diferença entre onde você está e onde quer estar tem um número em reais por mês, todo mês, enquanto essa lacuna não for resolvida.'}
+  },
+  exterior:{
+    label:'Mudança para o Exterior', icon:'🌍',
+    q4:{t:'Você tem uma data ou plano concreto para se mudar, ou ainda está na fase de decidir se vai e quando?',h:'Quanto mais próxima a mudança, mais crítico é o nível do idioma para emprego, moradia e integração real.'},
+    q5:{t:'O quanto não dominar o idioma representa um risco real para sua capacidade de trabalhar na sua área, se integrar e ter autonomia total no novo país?',h:'0 = consigo me virar com o básico · 10 = risco alto de subemprego, dependência e isolamento'},
+    q6:{t:'Você consegue imaginar a diferença entre chegar fluente com trabalho na sua área, versus chegar dependendo dos outros para tudo?',h:'0 = não vejo diferença grande · 10 = a diferença seria total na qualidade de vida e na carreira lá fora'},
+    q7:{t:'Você já teve alguma oportunidade de trabalho, moradia ou integração comprometida por não dominar o idioma do país para onde quer ir?',h:'O custo de imigrar sem fluência é alto: subemprego na área, isolamento social, dependência de outros para decisões básicas.'},
+    q8:{t:'Hoje, seu nível no idioma representa um risco real para conseguir emprego na sua área, alugar um imóvel e ter autonomia plena no novo país?',h:'0 = estou no nível adequado para o que preciso · 10 = risco muito alto de não conseguir o que preciso lá'},
+    q9:{t:'Você tem data de mudança, visto sendo processado ou processo de imigração em andamento que cria urgência real para dominar o idioma?',h:'Cada mês sem avançar é um mês a menos de preparo para chegar em condições reais de trabalhar e viver no novo país.'},
+    q10:{t:'Há quanto tempo você sabe que precisa dominar esse idioma para o plano de mudança funcionar, mas ainda não avançou o suficiente?',h:'0 = só agora percebi a urgência · 10 = mais de 1 ano sabendo que o idioma é o principal risco do meu plano'},
+    q14:{t:'Sabendo do risco de subemprego, dependência e dificuldade de integração, o quanto chegar no novo país sem fluência real é inaceitável para você?',h:'0 = consigo me virar com o básico · 10 = inaceitável, preciso chegar com fluência real'},
+    costTitle:'O preço de imigrar sem fluência real',
+    costSub:'Imigrar sem dominar o idioma não é só desconforto. É subemprego na sua área de formação, dependência de outras pessoas para decisões básicas, integração lenta e anos para recuperar o nível de vida que você tinha.',
+    stats:[{n:'3 anos',d:'é o tempo médio que um imigrante sem fluência leva para alcançar o mesmo nível de renda que tinha antes da mudança'},{n:'60%',d:'dos imigrantes sem fluência acabam trabalhando abaixo da sua qualificação nos primeiros 2 anos no novo país'},{n:'4×',d:'mais difícil é conseguir emprego na área de formação para imigrantes com nível de idioma abaixo do exigido pelo mercado local'}],
+    costBody:'Cada mês sem avançar no idioma é um mês a mais de risco no plano de mudança. <strong>O custo não é só financeiro, é de qualidade de vida, de autonomia e de anos desperdiçados tentando alcançar o que poderia ter sido diferente desde o início.</strong>',
+    losses:['autonomia total no novo país desde o primeiro dia','emprego na sua área de formação e qualificação','integração social e relacionamentos reais','anos de recuperação que poderiam ser de resultado'],
+    ins:{perda:'Você já teve oportunidades comprometidas pelo idioma. No contexto de imigração, cada lacuna se traduz diretamente em anos de ajuste que poderiam ter sido de resultado e realização.',prazo:'Você tem uma data ou processo em andamento. Cada semana sem avançar é uma semana a mais de risco de chegar abaixo do nível necessário para trabalhar na sua área e ter autonomia real.',obj:'Seu objetivo é total e sem margem para meio-termo. No novo país, ou você domina o idioma e tem acesso pleno, ou fica no básico e paga o custo disso em subemprego, dependência e anos perdidos.'}
+  },
+  certificacao:{
+    label:'Certificação e Concurso', icon:'🎓',
+    q4:{t:'Você tem uma certificação específica como meta, TOEFL, IELTS, DELF, DELE, ou concurso com exigência de idioma? Há uma data de prova próxima?',h:'Quanto mais específica a meta e mais próxima a data, mais concreto é o custo de não estar no nível exigido.'},
+    q5:{t:'O quanto reprovação ou não atingir o score exigido representa de custo real para você, em tempo perdido, dinheiro de inscrição e oportunidade adiada?',h:'0 = se não passar agora, tento de novo sem grande custo · 10 = reprovar representa perda enorme de tempo, dinheiro e oportunidade'},
+    q6:{t:'Você consegue imaginar o que abre na sua carreira, visto, admissão ou concurso quando você tiver a certificação na mão?',h:'0 = não muda muito na prática · 10 = a certificação abre portas que estão fechadas para mim agora'},
+    q7:{t:'Você já foi reprovado(a) em algum exame de idiomas, ficou abaixo do score exigido ou perdeu uma oportunidade por não ter a certificação?',h:'Some o custo da inscrição mais o tempo perdido mais a oportunidade que não veio. Esse é o custo real de cada tentativa sem o preparo certo.'},
+    q8:{t:'Hoje, seu nível no idioma está abaixo do exigido pelo exame ou concurso, representando risco real de reprovação na próxima tentativa?',h:'0 = estou no nível ou próximo do exigido · 10 = estou muito abaixo, risco alto de reprovar novamente'},
+    q9:{t:'Você tem uma data de prova, inscrição ou processo com exigência de certificação se aproximando que cria urgência real?',h:'Exames têm data. Quem chega preparado passa. Quem não chega, paga mais uma inscrição e volta um ciclo.'},
+    q10:{t:'Há quanto tempo você está tentando atingir o nível necessário para a certificação, sem conseguir o score ou aprovação?',h:'0 = é a primeira tentativa · 10 = mais de 1 ano tentando, pagando inscrições e não chegando no nível'},
+    q14:{t:'Sabendo do custo de cada reprovação em tempo, dinheiro e oportunidade perdida, o quanto continuar sem o preparo adequado é inaceitável para você?',h:'0 = consigo tentar mais vezes sem problema · 10 = inaceitável pagar mais uma inscrição sem estar preparado(a)'},
+    costTitle:'O custo real de cada tentativa sem o preparo certo',
+    costSub:'Cada inscrição sem preparo adequado é dinheiro perdido, mais um ciclo de espera e uma oportunidade adiada. E o que espera do outro lado da aprovação, seja um visto, uma vaga ou uma bolsa, continua fechado enquanto o score não chega.',
+    stats:[{n:'68%',d:'dos candidatos reprovam na primeira tentativa por preparo inadequado, e não por falta de capacidade'},{n:'R$1.800',d:'é o custo médio por tentativa de certificação internacional, entre inscrição, material e preparação, sem contar o custo do tempo e da oportunidade'},{n:'14 meses',d:'é o tempo médio sem método estruturado para atingir o score exigido, versus 4 meses com preparo focado'}],
+    costBody:'Cada reprovação tem um custo duplo e visível: <strong>o dinheiro da inscrição e o tempo perdido esperando a próxima data.</strong> Com preparo focado no que o exame cobra, candidatos chegam ao score necessário em fração do tempo, com menos tentativas e custo real muito menor.',
+    losses:['aprovação no exame e acesso ao que ela libera','dinheiro investido em inscrições sem resultado','tempo de ciclos de reprovação e espera','oportunidade que fica fechada enquanto o score não vem'],
+    ins:{perda:'Você já pagou o custo de uma tentativa sem preparo adequado. Cada reprovação tem valor duplo: a inscrição perdida e mais um ciclo de espera antes da próxima oportunidade.',prazo:'Você tem uma data de prova se aproximando. Chegar abaixo do score é mais um ciclo de custo, espera e oportunidade adiada.',obj:'A certificação não é um papel. É o que está do outro lado dela: o visto, a bolsa, a vaga, a promoção. Cada tentativa sem aprovação é mais tempo separando você do que ela abre.'}
+  },
+  negocios:{
+    label:'Negócios Internacionais', icon:'🤝',
+    q4:{t:'Você tem reuniões, apresentações, negociações ou parcerias internacionais com frequência, ou previstas para os próximos meses?',h:'Quanto mais frequente o contato no idioma, maior o custo de cada interação abaixo do nível necessário.'},
+    q5:{t:'O quanto depender de intérprete ou de comunicação limitada compromete sua autoridade, credibilidade e resultados nas negociações?',h:'0 = me viro bem e não perco negócio · 10 = dependência total, credibilidade comprometida e negócios em risco'},
+    q6:{t:'Você consegue imaginar o impacto em contratos, parcerias e credibilidade quando você conduzir negociações com fluência real, sem depender de ninguém?',h:'0 = não mudaria muito no resultado · 10 = mudaria completamente minha posição e os resultados'},
+    q7:{t:'Você já perdeu um contrato, cliente ou parceria porque a barreira do idioma comprometeu a negociação ou sua credibilidade com a outra parte?',h:'Some o valor do contrato perdido ou a receita que não entrou. Esse é o custo direto e mensurável da lacuna.'},
+    q8:{t:'Hoje, sua limitação no idioma te coloca em posição de fraqueza em reuniões e negociações, comprometendo sua autoridade e os resultados que você consegue?',h:'0 = conduzo reuniões sem problema e fecho o que preciso · 10 = limitação clara, dependente de outros para conduzir'},
+    q9:{t:'Você tem reuniões, apresentações ou negociações importantes agendadas onde o idioma vai fazer diferença direta no resultado?',h:'Cada reunião conduzida com limitação é uma oportunidade de fechar mais ou menos, dependendo de quem conduz com mais autoridade.'},
+    q10:{t:'Há quanto tempo o idioma é uma limitação real nos seus negócios internacionais, te colocando em posição inferior aos concorrentes que dominam?',h:'0 = só agora está virando um problema · 10 = mais de 1 ano perdendo terreno para quem tem fluência nas negociações'},
+    q14:{t:'Sabendo do custo em contratos, credibilidade e posição competitiva, o quanto continuar conduzindo negócios com essa limitação é inaceitável para você?',h:'0 = consigo fechar o necessário com o nível atual · 10 = inaceitável continuar em desvantagem nas negociações'},
+    costTitle:'O custo real de cada negociação conduzida com limitação',
+    costSub:'Cada reunião conduzida com limitação no idioma é uma negociação onde você não tem autoridade total. Isso não fica só no desconforto, fica no valor do contrato, na posição que você ocupa e na percepção que o outro lado tem de você.',
+    stats:[{n:'R$180k',d:'é o valor médio de um contrato internacional perdido ou subaproveitado por limitação de comunicação, segundo pesquisa com empresas brasileiras exportadoras'},{n:'73%',d:'dos executivos relatam que a barreira do idioma os colocou em desvantagem em pelo menos uma negociação importante nos últimos 12 meses'},{n:'3×',d:'mais contratos internacionais fecha o profissional que conduz negociações com fluência versus quem depende de intérprete ou comunicação limitada'}],
+    costBody:'Autoridade em negociação não vem só do que você sabe, vem de como você comunica. <strong>Cada reunião onde você depende de alguém ou não consegue conduzir com plena autoridade é uma negociação onde o outro lado tem vantagem.</strong> E isso aparece no valor dos contratos que você fecha.',
+    losses:['autoridade total em reuniões e negociações internacionais','contratos e parcerias que ficam para quem comunica melhor','credibilidade e posição competitiva global','independência de intérpretes em situações críticas'],
+    ins:{perda:'Você já perdeu dinheiro ou posição por causa da limitação no idioma em negócios. Cada negociação conduzida abaixo do nível tem custo direto no valor do contrato e na percepção do outro lado.',prazo:'Você tem negociações chegando. Cada uma conduzida com limitação é uma oportunidade de fechar menos do que poderia, na frente de parceiros que percebem a diferença.',obj:'No contexto de negócios internacionais, fluência não é diferencial, é requisito. Quem não a tem, negocia em desvantagem. Quem a tem, conduz, define os termos e fecha mais.'}
+  },
+  estudos:{
+    label:'Estudos no Exterior', icon:'🏛️',
+    q4:{t:'Você tem um programa, instituição ou bolsa específica em mente? Há uma data de aplicação ou início do programa se aproximando?',h:'Quanto mais próxima a candidatura, mais crítico é o nível do idioma para admissão e aproveitamento real do programa.'},
+    q5:{t:'O quanto não dominar o idioma compromete sua candidatura, sua chance de aprovação e seu aproveitamento real do programa quando estiver lá?',h:'0 = o idioma não é fator decisivo na minha candidatura · 10 = pode me impedir de entrar ou de aproveitar o programa'},
+    q6:{t:'Você consegue imaginar a diferença de experiência e resultado acadêmico entre estudar com fluência versus chegar sem conseguir acompanhar aulas e se integrar?',h:'0 = não faz tanta diferença · 10 = a diferença seria total no aprendizado, na rede de contatos e no retorno do programa'},
+    q7:{t:'Você já foi reprovado(a) ou perdeu uma bolsa, vaga ou programa no exterior por não atingir o nível de idioma necessário?',h:'Bolsas e vagas em programas internacionais são limitadas. Cada oportunidade perdida por idioma é muito difícil de recuperar.'},
+    q8:{t:'Hoje, seu nível representa um risco real para sua candidatura ou para seu aproveitamento pleno do programa quando você estiver lá?',h:'0 = estou no nível adequado para candidatura e aproveitamento · 10 = risco alto de rejeição ou de não aproveitar o programa'},
+    q9:{t:'Você tem um prazo de candidatura, início de programa ou renovação de bolsa que cria urgência real para o idioma?',h:'Prazos de candidatura não esperam. Quem chega com o nível exigido avança. Quem não chega, fica mais um ciclo.'},
+    q10:{t:'Há quanto tempo o idioma é o principal obstáculo entre você e o programa que quer fazer, sem conseguir resolver?',h:'0 = só agora percebi que o idioma é o obstáculo · 10 = mais de 1 ano com esse sonho parado por causa do idioma'},
+    q14:{t:'Sabendo do custo de um ano adiado, bolsas perdidas e programas fechados, o quanto continuar sem resolver o idioma é inaceitável para você?',h:'0 = consigo esperar mais um ciclo · 10 = inaceitável, quero entrar no programa sem mais um ano perdido'},
+    costTitle:'O custo de cada ciclo perdido por causa do idioma',
+    costSub:'Cada candidatura sem o nível exigido é um ano de espera, uma bolsa que vai para outro candidato e um programa que continua fechado. E o que espera do outro lado, seja o título, a rede de contatos ou a experiência, é adiado mais um ciclo.',
+    stats:[{n:'1 ano',d:'é o custo mínimo de cada candidatura frustrada: mais um ciclo de seleção, mais um ano esperando, mais um ano sem o retorno do programa'},{n:'89%',d:'dos programas de mestrado e doutorado mais competitivos têm o idioma como critério eliminatório na candidatura'},{n:'4×',d:'maior é o retorno de carreira e rede de contatos de um programa aproveitado com fluência versus aproveitado com limitação no idioma'}],
+    costBody:'Programas internacionais competitivos não aceitam candidatos abaixo do nível exigido. <strong>Cada ciclo perdido é um ano de adiamento, uma bolsa que foi para outro e um retorno que começa mais tarde.</strong> Com o idioma resolvido, você compete de igual para igual com candidatos do mundo inteiro.',
+    losses:['aprovação na candidatura e acesso ao programa que quer','bolsas e financiamentos limitados a quem tem o nível exigido','aproveitamento pleno do programa, aulas e rede de contatos','anos de adiamento em um sonho que poderia ter começado antes'],
+    ins:{perda:'Você já teve candidatura ou bolsa comprometida pelo idioma. Cada ciclo perdido não é só um ano de espera, é um ano de retorno e experiência que poderia ter começado.',prazo:'Você tem um prazo de candidatura chegando. Programas competitivos têm vagas limitadas. Quem chega com o nível exigido compete. Quem não chega, espera mais um ciclo.',obj:'Seu objetivo vai muito além da certificação. É a rede de contatos, a experiência e o retorno de carreira que só existem para quem está dentro do programa. O idioma é o que separa você de tudo isso.'}
+  }
+};
+
+/* DOTS */
+(function(){
+  const dc=document.getElementById('dots');
+  SCREENS.forEach((_,i)=>{const d=document.createElement('div');d.className='dot';d.id='d'+i;dc.appendChild(d);});
+})();
+function updDots(){SCREENS.forEach((_,i)=>{const d=document.getElementById('d'+i);d.className='dot'+(i<cur?' done':i===cur?' now':'');});}
+
+/* NAVIGATION */
+function goTo(id){
+  const idx=typeof id==='number'?id:SCREENS.indexOf(id);
+  if(idx<0||idx>=SCREENS.length)return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(SCREENS[idx]).classList.add('active');
+  cur=idx;
+  document.getElementById('pb').style.width=Math.round(idx/(SCREENS.length-1)*100)+'%';
+  const nb=document.getElementById('navBar');
+  nb.style.display=(idx===0||idx===1)?'none':'flex';
+  document.getElementById('prevBtn').style.opacity=idx<=2?'0.3':'1';
+  if(SCREENS[idx]==='sc-results')buildResults();
+  if(SCREENS[idx]==='sc-gargalos')buildGargalos();
+  if(SCREENS[idx]==='sc-custo')buildCusto();
+  if(SCREENS[idx]==='sc-oferta')buildOferta();
+  updDots();
+  window.scrollTo(0,0);
+}
+function nav(d){const nx=cur+d;if(nx>=0&&nx<SCREENS.length)goTo(nx);}
+function start(){goTo(1);}
+function restart(){Object.keys(ans).forEach(k=>delete ans[k]);persona=null;document.querySelectorAll('.sbtn').forEach(b=>b.classList.remove('sel'));document.querySelectorAll('.pcard').forEach(c=>c.classList.remove('selected'));document.getElementById('psBtn').classList.remove('active');goTo(0);}
+
+/* PERSONA SELECT */
+function selectPersona(id,el){
+  persona=P[id];
+  document.querySelectorAll('.pcard').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('psBtn').classList.add('active');
+  injectQuestions();
+}
+
+function injectQuestions(){
+  if(!persona)return;
+  const p=persona;
+  const fields={q4:['q4t','q4h'],q5:['q5t','q5h'],q6:['q6t','q6h'],q7:['q7t','q7h'],q8:['q8t','q8h'],q9:['q9t','q9h'],q10:['q10t','q10h'],q14:['q14t','q14h']};
+  Object.entries(fields).forEach(([q,[ti,hi]])=>{
+    const te=document.getElementById(ti);const he=document.getElementById(hi);
+    if(te)te.textContent=p[q].t;
+    if(he)he.textContent=p[q].h;
+  });
+}
+
+/* BUTTONS */
+function buildBtns(){
+  document.querySelectorAll('.srow').forEach(row=>{
+    const q=row.dataset.q;if(!q)return;
+    for(let i=0;i<=10;i++){
+      const b=document.createElement('button');b.className='sbtn';b.textContent=i;
+      b.onclick=()=>{
+        ans[q]=i;
+        row.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('sel'));
+        b.classList.add('sel');
+        const card=row.closest('.qcard');if(card)card.classList.add('answered');
+      };
+      row.appendChild(b);
+    }
+  });
+}
+function g(q){return ans[q]!==undefined?ans[q]:5;}
+
+/* SCORES */
+const DIMS=[
+  {label:'Nível e Contexto',qs:['q1','q2','q3'],cls:'df-gold'},
+  {label:'Meta e Impacto',qs:['q4','q5','q6'],cls:'df-or'},
+  {label:'Custo e Impacto',qs:['q7','q8','q9','q10'],cls:'df-or'},
+  {label:'Barreiras',qs:['q11','q12','q13'],cls:'df-red'},
+  {label:'Prioridade',qs:['q14'],cls:'df-green'},
+];
+function secAvg(qs){return qs.map(q=>g(q)).reduce((a,b)=>a+b,0)/qs.length;}
+function calcTotal(){const s=DIMS.map(d=>secAvg(d.qs));return s[1]*.20+s[2]*.30+s[4]*.30+s[0]*.10+s[3]*.10;}
+
+/* BUILD RESULTS */
+function buildResults(){
+  if(!persona)return;
+  const p=persona;
+  const dimScores=DIMS.map(d=>({...d,score:secAvg(d.qs)}));
+  const total=calcTotal();
+  const pct=Math.round(total*10);
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-persona-label').textContent=p.icon+' '+p.label;
+
+  let pname,pdesc,badgeTxt,badgeCls;
+  if(pct>=75){pname='Você está pagando caro por esperar';pdesc='Seu diagnóstico é direto: objetivo claro, custo real já sentido e prontidão para agir. Cada semana sem método correto é mais uma semana pagando o preço da inação em dinheiro, posição e tempo que não volta.';badgeTxt='Custo identificado, decisão urgente';badgeCls='background:rgba(34,197,94,.12);color:#86efac';}
+  else if(pct>=55){pname='Prejuízo crescendo, janela se fechando';pdesc='Você quer resolver, o custo já é real, mas algo ainda trava. Esse intervalo entre querer e agir é o mais caro: o prejuízo continua acumulando enquanto a barreira não é removida.';badgeTxt='Prejuízo ativo, remover a barreira agora';badgeCls='background:rgba(201,168,76,.12);color:#e2c06a';}
+  else if(pct>=35){pname='Custo invisível, mas real e crescente';pdesc='Você quer avançar, mas ainda não calculou o custo total do adiamento. Quando esse número ficar claro, em dinheiro perdido, tempo desperdiçado e oportunidades que foram para outros, a decisão se torna inevitável.';badgeTxt='Tornando o custo visível';badgeCls='background:rgba(234,179,8,.12);color:#eab308';}
+  else{pname='O custo existe, ainda não chegou até você';pdesc='O impacto de não dominar esse idioma ainda não se materializou de forma dolorosa. Mas ele está acontecendo, silenciosamente, mês a mês. Quando chegar, vai ser tarde demais para agir sem urgência.';badgeTxt='Conscientização do custo em andamento';badgeCls='background:rgba(239,68,68,.12);color:#fca5a5';}
+
+  document.getElementById('r-name').textContent=pname;
+  document.getElementById('r-desc').textContent=pdesc;
+  document.getElementById('r-badge').innerHTML=`<span style="display:inline-block;font-size:11px;font-weight:700;padding:4px 12px;border-radius:2px;letter-spacing:.5px;${badgeCls}">${badgeTxt}</span>`;
+
+  document.getElementById('dimBars').innerHTML=dimScores.map(d=>{
+    const dp=Math.round(d.score*10);
+    return`<div class="dim-row"><div class="dim-lbl">${d.label}</div><div class="dim-track"><div class="dim-fill ${d.cls}" style="width:${dp}%"></div></div><div class="dim-val">${d.score.toFixed(1)}/10</div></div>`;
+  }).join('');
+
+  const urg=(g('q7')+g('q8')+g('q9'))/3;
+  const mot=(g('q4')+g('q5')+g('q6'))/3;
+  const pr=g('q14');
+  function gc(v){return v>=7?'c-green':v>=5?'c-yellow':v>=3?'c-orange':'c-red';}
+  document.getElementById('gaugeGrid').innerHTML=[{l:'Urgência',v:urg,n:'Custo real percebido'},{l:'Motivação',v:mot,n:'Força do objetivo'},{l:'Prontidão',v:pr,n:'Disposição para agir agora'}].map(gx=>`<div class="gauge-card"><div class="g-num ${gc(gx.v)}">${gx.v.toFixed(1)}</div><div class="g-lbl">${gx.l}</div><div style="font-size:9px;color:var(--mu);margin-top:2px;">${gx.n}</div></div>`).join('');
+
+  const ins=[];
+  if(g('q7')>=7)ins.push({t:'buy',tag:'Perda financeira real confirmada',txt:p.ins.perda});
+  if(g('q9')>=7)ins.push({t:'buy',tag:'Prazo real se aproximando, cada semana conta',txt:p.ins.prazo});
+  if(g('q5')>=7)ins.push({t:'buy',tag:'Objetivo com valor financeiro direto e mensurável',txt:p.ins.obj});
+  if(g('q13')>=7)ins.push({t:'buy',tag:'Crença no processo, fator que multiplica resultado',txt:'Você acredita que consegue, e isso resolve metade do problema. Quem chegou à fluência não foi mais inteligente: foi mais bem direcionado. E a diferença de resultado foi imediata e mensurável.'});
+  if(g('q10')>=7)ins.push({t:'warn',tag:'Mais de 1 ano pagando esse custo sem perceber',txt:'Se cada mês representa uma oportunidade não aproveitada, um ano significa 12 meses de prejuízo acumulado. Esse custo não aparece no extrato, mas está lá, crescendo todo mês enquanto o ciclo se repete.'});
+  if(g('q11')>=6&&g('q13')<5)ins.push({t:'warn',tag:'Método errado, custo duplo sem resultado',txt:'Você investiu tempo e dinheiro em algo que não funcionou. O custo foi duplo: o recurso gasto na abordagem errada e o tempo perdido sem avançar. Com método adequado ao seu perfil, o resultado aparece em semanas.'});
+  if(g('q14')<4)ins.push({t:'warn',tag:'O custo está ativo, mesmo sem urgência percebida',txt:'Enquanto parece que dá para esperar, o prejuízo continua acontecendo. Quem está avançando agora vai estar à sua frente quando a urgência chegar, e recuperar esse terreno custa muito mais esforço do que teria custado começar hoje.'});
+  if(ins.length===0)ins.push({t:'neutral',tag:'Perfil mapeado',txt:'Seu diagnóstico revela oportunidades claras de avanço. A conversa de agora vai definir o custo real de cada mês sem avançar, e o caminho para reverter esse quadro.'});
+
+  document.getElementById('insightCards').innerHTML=ins.map(i=>`<div class="ic ${i.t}"><div class="ic-tag">${i.tag}</div><div class="ic-text">${i.txt}</div></div>`).join('');
+  drawRadar(dimScores);
+}
+
+function drawRadar(dims){
+  const cv=document.getElementById('radar');const ctx=cv.getContext('2d');
+  const cx=100,cy=100,R=78,n=dims.length;
+  ctx.clearRect(0,0,200,200);
+  for(let r=1;r<=5;r++){ctx.beginPath();ctx.strokeStyle='#1e3050';ctx.lineWidth=1;for(let i=0;i<=n;i++){const a=(2*Math.PI*i/n)-Math.PI/2;const x=cx+(R*r/5)*Math.cos(a);const y=cy+(R*r/5)*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();}
+  for(let i=0;i<n;i++){const a=(2*Math.PI*i/n)-Math.PI/2;ctx.beginPath();ctx.strokeStyle='#1e3050';ctx.moveTo(cx,cy);ctx.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));ctx.stroke();}
+  ctx.beginPath();ctx.fillStyle='rgba(201,168,76,0.18)';ctx.strokeStyle='#c9a84c';ctx.lineWidth=2;
+  dims.forEach((d,i)=>{const a=(2*Math.PI*i/n)-Math.PI/2;const v=(d.score/10)*R;i===0?ctx.moveTo(cx+v*Math.cos(a),cy+v*Math.sin(a)):ctx.lineTo(cx+v*Math.cos(a),cy+v*Math.sin(a));});
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#6a85a8';ctx.font='9px Montserrat,sans-serif';ctx.textAlign='center';
+  dims.forEach((d,i)=>{const a=(2*Math.PI*i/n)-Math.PI/2;ctx.fillText(d.label,cx+(R+15)*Math.cos(a),cy+(R+15)*Math.sin(a)+3);});
+}
+
+function buildCusto(){
+  if(!persona)return;const p=persona;
+  document.getElementById('custo-title').innerHTML=p.costTitle;
+  document.getElementById('custo-sub').textContent=p.costSub;
+  document.getElementById('custo-stats').innerHTML=p.stats.map(s=>`<div class="stat-box"><span class="stat-n">${s.n}</span><span class="stat-d">${s.d}</span></div>`).join('');
+  document.getElementById('custo-body').innerHTML=p.costBody;
+}
+
+function buildGargalos(){
+  if(!persona)return;
+  const gd=[
+    {label:'Custo da Inação',qs:['q7','q8','q9','q10'],
+      fb:{low:'Você ainda não percebeu o custo financeiro inteiro de não avançar. Mas ele existe, silencioso, no salário abaixo do possível e nas oportunidades que ficaram para quem sabia.',mid:'Você já sente o custo em algumas situações, mas ele é maior do que parece. Cada mês sem avançar é dinheiro e oportunidade que não voltam.',high:'O custo é claro e concreto para você. Cada mês a mais é mais um mês de prejuízo acumulado. A única variável que você controla agora é quando esse ciclo termina.'}},
+    {label:'Método e Consistência',qs:['q11','q12','q3'],
+      fb:{low:'Sem hábitos errados para desconstruir. Isso é uma vantagem real: você começa com o método certo desde o início, sem tempo desperdiçado em abordagem inadequada.',mid:'Você investiu tempo e dinheiro em algo que não funcionou. O custo foi duplo: o recurso gasto na abordagem errada e o tempo perdido. Com método adequado, o avanço acontece em semanas.',high:'Múltiplas tentativas sem resultado têm custo duplo e composto: dinheiro gasto nos cursos errados e meses perdidos sem avançar. A barreira não é você, é a abordagem. Método certo muda o quadro de forma imediata.'}},
+    {label:'Prioridade para Agir',qs:['q14','q5','q9'],
+      fb:{low:'Ainda parece que dá para esperar. Mas enquanto isso, o prejuízo continua acumulando. Quem está avançando agora vai estar à sua frente quando a urgência chegar.',mid:'Você está próximo da decisão, mas cada semana de hesitação é mais uma semana pagando o preço. Identificar a barreira específica agora é o que separa resultado de mais um ciclo de inação.',high:'Você está pronto(a) para agir, e esse é o momento exato. Cada dia que passa sem começar é um dia a mais no mesmo lugar. O custo de esperar mais um mês é claro. O custo de começar agora é o investimento que encerra esse ciclo.'}},
+  ];
+  const scored=gd.map(g2=>({...g2,score:g2.qs.map(q=>ans[q]!==undefined?ans[q]:5).reduce((a,b)=>a+b,0)/g2.qs.length})).sort((a,b)=>b.score-a.score);
+  const tags=['Gargalo Crítico','Gargalo Importante','Ponto de Atenção'];
+  const tcs=['gt-r','gt-y','gt-g'];const fcs=['gf-r','gf-y','gf-g'];
+  document.getElementById('gargalosContent').innerHTML=scored.slice(0,3).map((gx,i)=>{
+    const dp=Math.round(gx.score*10);
+    const lv=gx.score<4?'low':gx.score<7?'mid':'high';
+    return`<div class="garg-card"><div class="garg-tag ${tcs[i]}">${tags[i]}</div><div class="garg-name">${gx.label}</div><div class="garg-bwrap"><div class="garg-track"><div class="garg-fill ${fcs[i]}" style="width:${dp}%"></div></div><div class="garg-score">${gx.score.toFixed(1)}/10, ${dp}%</div></div><div class="garg-insight">${gx.fb[lv]}</div></div>`;
+  }).join('');
+}
+
+function buildOferta(){
+  if(!persona)return;
+  document.getElementById('oferta-losses').innerHTML=persona.losses.map(l=>`<div class="ob-item"><span class="ob-arrow">→</span><span><strong>Pare de perder</strong> ${l}</span></div>`).join('');
+}
+
+buildBtns();updDots();
+</script>
+</body>
+</html>
